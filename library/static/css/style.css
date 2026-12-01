@@ -141,3 +141,8 @@ form input, form select {
     border-radius: 5px;
     text-align: center;
 }
+/* افکت هاور برای کارت‌های کتاب */
+.card:hover {
+    transform: translateY(-5px); /* کارت ۵ پیکسل به بالا می‌پرد */
+    box-shadow: 0 12px 25px rgba(0,0,0,0.15) !important; /* سایه بیشتر میشه */
+}

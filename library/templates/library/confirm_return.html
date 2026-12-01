@@ -1,0 +1,43 @@
+{% load static %}
+{% load jalali_filters %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تایید بازگشت کتاب</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container" style="max-width: 500px; margin-top: 100px;">
+        <div class="card" style="padding: 30px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+            <h2 style="color: #2980b9; margin-bottom: 20px;">📋 تایید بازگشت کتاب</h2>
+
+            <p style="font-size: 16px; line-height: 2;">
+                <strong>کتاب:</strong> {{ borrowing.book.title }}<br>
+                <strong>عضو:</strong> {{ borrowing.member.username }}<br>
+                <strong>موعد بازگشت:</strong> {{ borrowing.due_date|to_jalali }}<br>
+                <!-- استفاده از فیلتر برای تاریخ امروز -->
+                <strong>تاریخ امروز:</strong> {{ now|to_jalali }}
+            </p>
+
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+            {% if penalty > 0 %}
+                <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 20px; font-size: 18px;">
+                    <strong>جریمه تاخیر:</strong> {{ penalty }} تومان
+                </div>
+            {% else %}
+                <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px; font-size: 18px;">
+                    <strong>بدون جریمه (تحویل به موقع)</strong>
+                </div>
+            {% endif %}
+
+            <!-- دکمه تایید نهایی که به ویو اصلی return_book وصل میشه -->
+            <a href="{% url 'return_book' borrowing.pk %}" class="btn btn-success" style="width: 100%; padding: 12px; font-size: 16px; margin-bottom: 10px;">تایید و ثبت بازگشت</a>
+
+            <!-- دکمه انصراف -->
+            <a href="{% url 'manage_borrowings' %}" class="btn btn-secondary" style="width: 100%; padding: 12px; font-size: 16px;">انصراف</a>
+        </div>
+    </div>
+</body>
+</html>

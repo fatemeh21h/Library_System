@@ -1,0 +1,51 @@
+{% load static %}
+{% load jalali_filters %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>مدیریت رزروها</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>📋 مدیریت رزروهای کتابخانه</h2>
+            <a href="{% url 'book_list' %}" class="btn btn-secondary">بازگشت به کتابخانه</a>
+        </div>
+
+        <div style="overflow-x: auto; background: #fff; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); padding: 10px; margin-top: 20px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: right;">
+                <thead>
+                    <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                        <th style="padding: 12px; color: #495057;">نام کاربر</th>
+                        <th style="padding: 12px; color: #495057;">نام کتاب</th>
+                        <th style="padding: 12px; color: #495057;">تاریخ رزرو</th>
+                        <th style="padding: 12px; color: #495057;">وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in reservations %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 12px;">{{ res.member.username }}</td>
+                        <td style="padding: 12px;">{{ res.book.title }}</td>
+                        <td style="padding: 12px;">{{ res.reservation_date|to_jalali }}</td>
+                        <td style="padding: 12px;">
+                            {% if res.book.available_copies > 0 %}
+                                <span class="badge-success" style="padding: 4px 8px; font-size: 12px; background-color: #2ecc71;">موجود (آماده تحویل)</span>
+                            {% else %}
+                                <span class="badge-warning" style="padding: 4px 8px; font-size: 12px; background-color: #f39c12; color: white;">در انتظار (ناموجود)</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 20px; color: #777;">هیچ رزروی در سیستم وجود ندارد.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

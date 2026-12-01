@@ -37,8 +37,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_jalali',
     'accounts',
     'library',
+
 ]
 AUTH_USER_MODEL = 'accounts.CustomUser'
 

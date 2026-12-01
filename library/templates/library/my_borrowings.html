@@ -1,4 +1,5 @@
 {% load static %}
+{% load jalali_filters %}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -7,31 +8,70 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h2>📖 کتاب‌های امانت گرفته شده</h2>
-            <a href="{% url 'book_list' %}" class="btn btn-secondary">بازگشت به کتابخانه</a>
-        </div>
+<div class="header">
+    <h2>📖 کتاب‌های امانت گرفته شده</h2>
+    <a href="{% url 'book_list' %}" class="btn btn-secondary">بازگشت به کتابخانه</a>
+</div>
 
-        <div class="book-grid">
-            {% for borrow in borrowings %}
-                <div class="card">
-                    <h3 class="card-title">{{ borrow.book.title }}</h3>
-                    <p>
-                        تاریخ امانت: {{ borrow.borrow_date }}<br>
-                        موعد بازگشت: {{ borrow.due_date }}<br>
-                        وضعیت:
-                        {% if borrow.is_returned %}
-                            <span class="badge-success">بازگردانده شده</span>
-                        {% else %}
-                            <span class="badge-danger">در دست شما</span>
-                        {% endif %}
-                    </p>
-                </div>
-            {% empty %}
-                <div class="alert-info">شما هنوز هیچ کتابی امانت نگرفته‌اید.</div>
-            {% endfor %}
-        </div>
+<!-- نمایش پیام‌های سیستم -->
+{% if messages %}
+<div style="margin-bottom: 15px;">
+    {% for message in messages %}
+    <div class="alert-{{ message.tags }}"
+         style="padding: 10px; border-radius: 5px; text-align: right; margin-bottom: 5px;">
+        {{ message }}
     </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- جدول امانت‌های من -->
+<div style="overflow-x: auto; background: #fff; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); padding: 10px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: right;">
+        <thead>
+        <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+            <th style="padding: 12px; color: #495057;">نام کتاب</th>
+            <th style="padding: 12px; color: #495057;">تاریخ امانت</th>
+            <th style="padding: 12px; color: #495057;">موعد بازگشت</th>
+            <th style="padding: 12px; color: #495057;">وضعیت</th>
+            <th style="padding: 12px; color: #495057;">عملیات</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for borrow in borrowings %}
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 12px;">{{ borrow.book.title }}</td>
+            <td style="padding: 12px;">{{ borrow.borrow_date|to_jalali }}</td>
+            <td style="padding: 12px; color: #e74c3c; font-weight: bold;">{{ borrow.due_date|to_jalali }}</td>
+            <td style="padding: 12px;">
+                {% if borrow.is_returned %}
+                <span class="badge-success" style="padding: 4px 8px; font-size: 12px;">بازگردانده شده</span>
+                {% else %}
+                <span class="badge-danger" style="padding: 4px 8px; font-size: 12px;">در دست شما</span>
+                {% endif %}
+            </td>
+            <td style="padding: 12px;">
+                {% if not borrow.is_returned %}
+                {% if not borrow.is_renewed %}
+                <a href="{% url 'renew_borrowing' borrow.pk %}" class="btn btn-warning btn-sm"
+                   style="background-color: #f39c12; color: white; padding: 5px 10px; font-size: 12px;">تمدید</a>
+                {% else %}
+                <span style="color: #7f8c8d; font-size: 12px;">حداکثر تمدید</span>
+                {% endif %}
+                {% else %}
+                -
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" style="text-align: center; padding: 20px; color: #777;">شما هنوز هیچ کتابی امانت
+                نگرفته‌اید.
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
 </body>
 </html>

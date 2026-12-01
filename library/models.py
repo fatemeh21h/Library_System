@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 
+
 class Author(models.Model):
     first_name = models.CharField(max_length=100, verbose_name="نام")
     last_name = models.CharField(max_length=100, verbose_name="نام خانوادگی")
@@ -8,6 +9,7 @@ class Author(models.Model):
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
+
 
 class Book(models.Model):
     GENRE_CHOICES = [
@@ -34,6 +36,7 @@ class Book(models.Model):
     def __str__(self):
         return self.title
 
+
 class Borrowing(models.Model):
     member = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name="عضو")
     book = models.ForeignKey(Book, on_delete=models.PROTECT, verbose_name="کتاب")
@@ -42,9 +45,11 @@ class Borrowing(models.Model):
     return_date = models.DateField(null=True, blank=True, verbose_name="تاریخ بازگشت")
     is_returned = models.BooleanField(default=False, verbose_name="بازگشت داده شده")
     penalty = models.IntegerField(default=0, verbose_name="جریمه (تومان)")
+    is_renewed = models.BooleanField(default=False, verbose_name="تمدید شده")
 
     def __str__(self):
         return f"{self.book.title} -> {self.member.username}"
+
 
 class Reservation(models.Model):
     member = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name="عضو")
@@ -54,3 +59,5 @@ class Reservation(models.Model):
 
     def __str__(self):
         return f"رزرو {self.book.title} توسط {self.member.username}"
+
+

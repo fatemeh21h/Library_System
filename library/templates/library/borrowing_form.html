@@ -3,25 +3,46 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>ثبت امانت</title>
+    <title>ثبت امانت جدید</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <div class="container" style="max-width: 600px;">
-        <div class="header">
-            <h2>📖 ثبت امانت جدید</h2>
+<div class="container" style="max-width: 600px;">
+    <div class="header">
+        <h2>📖 ثبت امانت جدید</h2>
+    </div>
+
+    <form method="post" style="padding: 10px;">
+        {% csrf_token %}
+
+        <!-- بخش نمایش خطاها -->
+        {% if form.errors %}
+        <div style="background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+            <strong>خطا در ثبت فرم:</strong>
+            <ul>
+                {% for field in form %}
+                {% for error in field.errors %}
+                <li>{{ field.label }}: {{ error }}</li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div style="margin-bottom: 15px;">
+            <label for="{{ form.member.id_for_label }}">{{ form.member.label }}:</label>
+            {{ form.member }}
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label for="{{ form.book.id_for_label }}">{{ form.book.label }}:</label>
+            {{ form.book }}
         </div>
 
-        <form method="post" style="padding: 10px;">
-            {% csrf_token %}
-            <!-- فرم به صورت خودکار با استایل‌های style.css رندر می‌شود -->
-            {{ form.as_p }}
-
-            <div style="margin-top: 20px;">
-                <button type="submit" class="btn btn-primary">ثبت امانت</button>
-                <a href="{% url 'book_list' %}" class="btn btn-secondary">انصراف</a>
-            </div>
-        </form>
-    </div>
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-primary">ثبت امانت</button>
+            <a href="{% url 'book_list' %}" class="btn btn-secondary">انصراف</a>
+        </div>
+    </form>
+</div>
 </body>
 </html>

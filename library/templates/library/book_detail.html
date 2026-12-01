@@ -7,28 +7,71 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <div class="container" style="max-width: 600px;">
-        <div class="header">
-            <h2>📖 {{ book.title }}</h2>
+<div class="container" style="max-width: 600px; margin-top: 50px;">
+    <div class="header" style="text-align: center; border-bottom: none; margin-bottom: 0;">
+        <h2 style="color: #2980b9; font-size: 28px; margin-bottom: 5px;">{{ book.title }}</h2>
+    </div>
+
+    <!-- نمایش پیام‌های سیستم -->
+    {% if messages %}
+    <div style="margin-bottom: 15px;">
+        {% for message in messages %}
+        <div class="alert-{{ message.tags }}" style="padding: 10px; border-radius: 5px; text-align: right; margin-bottom: 5px;">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card" style="padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-top: 20px;">
+
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
+            <span style="color: #555;">نویسنده:</span>
+            <strong>{{ book.author }}</strong>
         </div>
 
-        <div class="card" style="padding: 20px; line-height: 2;">
-            <p><strong>نویسنده:</strong> {{ book.author }}</p>
-            <p><strong>ناشر:</strong> {{ book.publisher }}</p>
-            <p><strong>سال انتشار:</strong> {{ book.publish_year }}</p>
-            <p><strong>موضوع:</strong> {{ book.get_genre_display }}</p>
-            <p><strong>تعداد کل نسخه‌ها:</strong> {{ book.total_copies }}</p>
-            <p>
-                <strong>موجودی فعلی:</strong>
-                <span class="{% if book.available_copies > 0 %}badge-success{% else %}badge-danger{% endif %}">
-                    {{ book.available_copies }}
-                </span>
-            </p>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
+            <span style="color: #555;">ناشر:</span>
+            <strong>{{ book.publisher }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
+            <span style="color: #555;">سال انتشار:</span>
+            <strong>{{ book.publish_year }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
+            <span style="color: #555;">موضوع:</span>
+            <strong>{{ book.get_genre_display }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <span style="color: #555;">وضعیت موجودی:</span>
+            {% if book.available_copies > 0 %}
+            <span class="badge-success" style="padding: 6px 15px; font-size: 14px; border-radius: 20px;">موجود ({{ book.available_copies }} عدد)</span>
+            {% else %}
+            <span class="badge-danger" style="padding: 6px 15px; font-size: 14px; border-radius: 20px;">ناموجود</span>
+            {% endif %}
+        </div>
 
-            <div style="margin-top: 20px;">
-                <a href="{% url 'book_list' %}" class="btn btn-secondary">بازگشت به لیست</a>
-            </div>
+        <div style="text-align: center;">
+            {% if user.is_authenticated and user.role == 'member' %}
+                {% if has_borrowed %}
+                    <!-- کاربر این کتاب رو در دست داره -->
+                    <div style="background: #e8f8f5; color: #117864; padding: 15px; border-radius: 5px; font-weight: bold; margin-bottom: 15px;">
+                        ✅ شما این کتاب را در دست دارید.
+                    </div>
+                {% elif book.available_copies > 0 %}
+                    <!-- کتاب موجوده و کاربر نداره -->
+                    <a href="{% url 'request_borrow' book.pk %}" class="btn btn-success" style="width: 100%; font-size: 16px; padding: 12px; border-radius: 5px;">📚 درخواست امانت این کتاب</a>
+                {% else %}
+                    <!-- کتاب ناموجوده و کاربر نداره -->
+                    <a href="{% url 'reserve_book' book.pk %}" class="btn btn-warning" style="background-color: #f39c12; color: white; width: 100%; font-size: 16px; padding: 12px; border-radius: 5px;">⏳ رزرو این کتاب (ناموجود)</a>
+                {% endif %}
+            {% elif not user.is_authenticated %}
+                <p style="color: #e74c3c; background: #fadbd8; padding: 10px; border-radius: 5px;">برای امانت یا رزرو کتاب، لطفاً ابتدا <a href="{% url 'login' %}" style="color: #2980b9; font-weight: bold;">وارد شوید</a>.</p>
+            {% endif %}
+
+            <a href="{% url 'book_list' %}" class="btn btn-secondary" style="width: 100%; padding: 10px; margin-top: 10px; border-radius: 5px;">بازگشت به لیست کتاب‌ها</a>
         </div>
     </div>
+</div>
 </body>
 </html>
